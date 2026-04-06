@@ -1,8 +1,10 @@
 const express = require('express');
+const cors = require('cors');
 const app = express();
 const PORT = 3001;
 
-app.use(express.json());
+app.use(cors());
+app.use(express.json({ limit: '10kb' }));
 
 const feedbacks = [];
 let nextId = 1;
@@ -15,6 +17,11 @@ app.get('/api/feedback', (req, res) => {
   res.json(feedbacks);
 });
 
+app.get('/api/feedback/avg', (req, res) => {
+  const avg = feedbacks.reduce((sum, f) => sum + f.rating, 0) / feedbacks.length;
+  res.json({ avg });
+});
+
 app.get('/api/feedback/:id', (req, res) => {
   const item = feedbacks.find((f) => f.id === Number(req.params.id));
   if (!item) return res.status(404).json({ error: 'Feedback not found' });
@@ -22,7 +29,8 @@ app.get('/api/feedback/:id', (req, res) => {
 });
 
 app.post('/api/feedback', (req, res) => {
-  const { name, rating, comment } = req.body;
+  const { name, rating, comment } = req.
+  body;
   const errors = [];
   if (!name || typeof name !== 'string' || !name.trim()) {
     errors.push('name is required');
