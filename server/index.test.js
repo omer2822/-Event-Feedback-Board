@@ -126,3 +126,23 @@ describe('GET /api/feedback/:id', () => {
     assert.equal(res.body.error, 'Feedback not found');
   });
 });
+
+describe('DELETE /api/feedback/:id', () => {
+  it('deletes and returns the feedback', async () => {
+    const created = await request(app)
+      .post('/api/feedback')
+      .send({ name: 'Alice', rating: 4 });
+
+    const res = await request(app).delete(`/api/feedback/${created.body.id}`);
+    assert.equal(res.status, 200);
+    assert.equal(res.body.name, 'Alice');
+
+    const list = await request(app).get('/api/feedback');
+    assert.equal(list.body.length, 0);
+  });
+
+  it('returns 404 for unknown id', async () => {
+    const res = await request(app).delete('/api/feedback/999');
+    assert.equal(res.status, 404);
+  });
+});

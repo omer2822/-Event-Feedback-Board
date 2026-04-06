@@ -1,4 +1,4 @@
-export default function FeedbackList({ feedbacks }) {
+export default function FeedbackList({ feedbacks, onDelete }) {
   if (feedbacks.length === 0) {
     return <p>No feedback yet.</p>;
   }
@@ -15,6 +15,9 @@ export default function FeedbackList({ feedbacks }) {
         }}>
           <strong>{f.name}</strong> — {f.rating}/5
           {f.comment && <p style={{ margin: '4px 0 0' }}>{f.comment}</p>}
+          <button onClick={() => onDelete(f.id)} style={{ marginTop: '8px' }}>
+            Delete
+          </button>
         </li>
       ))}
     </ul>

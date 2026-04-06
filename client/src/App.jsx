@@ -16,12 +16,21 @@ export default function App() {
     setFeedbacks((prev) => [...prev, item]);
   }
 
+  async function handleDelete(id) {
+    try {
+      await axios.delete(`/api/feedback/${id}`);
+      setFeedbacks((prev) => prev.filter((f) => f.id !== id));
+    } catch (err) {
+      console.error('Failed to delete feedback:', err);
+    }
+  }
+
   return (
     <div>
       <h1>Event Feedback Board</h1>
       <FeedbackForm onCreated={handleCreated} />
       <h2>Feedback ({feedbacks.length})</h2>
-      <FeedbackList feedbacks={feedbacks} />
+      <FeedbackList feedbacks={feedbacks} onDelete={handleDelete} />
     </div>
   );
 }

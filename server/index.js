@@ -45,6 +45,13 @@ app.post('/api/feedback', (req, res) => {
   res.status(201).json(feedback);
 });
 
+app.delete('/api/feedback/:id', (req, res) => {
+  const idx = feedbacks.findIndex((f) => f.id === Number(req.params.id));
+  if (idx === -1) return res.status(404).json({ error: 'Feedback not found' });
+  const [removed] = feedbacks.splice(idx, 1);
+  res.json(removed);
+});
+
 if (require.main === module) {
   app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
