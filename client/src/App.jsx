@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react';
+import axios from 'axios';
 import FeedbackForm from './FeedbackForm';
+import FeedbackList from './FeedbackList';
 
 export default function App() {
   const [feedbacks, setFeedbacks] = useState([]);
 
   useEffect(() => {
-    fetch('/api/feedback')
-      .then((res) => res.json())
-      .then(setFeedbacks)
+    axios.get('/api/feedback')
+      .then((res) => setFeedbacks(res.data))
       .catch((err) => console.error('Failed to load feedback:', err));
   }, []);
 
@@ -20,14 +21,7 @@ export default function App() {
       <h1>Event Feedback Board</h1>
       <FeedbackForm onCreated={handleCreated} />
       <h2>Feedback ({feedbacks.length})</h2>
-      <ul>
-        {feedbacks.map((f) => (
-          <li key={f.id}>
-            <strong>{f.name}</strong> — {f.rating}/5
-            {f.comment && <p>{f.comment}</p>}
-          </li>
-        ))}
-      </ul>
+      <FeedbackList feedbacks={feedbacks} />
     </div>
   );
 }

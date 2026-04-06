@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import axios from 'axios';
 
 export default function FeedbackForm({ onCreated }) {
   const [name, setName] = useState('');
@@ -13,29 +14,18 @@ export default function FeedbackForm({ onCreated }) {
     setSubmitting(true);
 
     try {
-      const res = await fetch('/api/feedback', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name,
-          rating: rating === '' ? undefined : Number(rating),
-          comment,
-        }),
+      const { data } = await axios.post('/api/feedback', {
+        name,
+        rating: rating === '' ? undefined : Number(rating),
+        comment,
       });
-
-      if (!res.ok) {
-        const data = await res.json();
-        setErrors(data.errors || ['Something went wrong']);
-        return;
-      }
-
-      const created = await res.json();
       setName('');
       setRating('');
       setComment('');
-      if (onCreated) onCreated(created);
-    } catch {
-      setErrors(['Network error — is the server running?']);
+      if (onCreated) onCreated(data);
+    } catch (err) {
+      const msgs = err.response?.data?.errors;
+      setErrors(msgs || ['Network error — is the server running?']);
     } finally {
       setSubmitting(false);
     }
